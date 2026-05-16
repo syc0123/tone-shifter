@@ -1,0 +1,62 @@
+# tone-shifter
+
+메시지 톤 변환기 — 같은 문장을 상황·관계에 맞는 여러 톤으로 즉시 변환해주는 웹 도구.
+
+## 프로젝트 배경
+
+AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글 요구사항을 의식적으로 반영해 설계됨.
+
+### 채용 글에서 가져온 평가 축
+
+- **필수 스택**: Next.js + React, LLM API 연동
+- **필수 산출물**: 실제 사용자가 쓰는 화면 (배포 URL 포함)
+- **가산점**: TypeScript, 오픈소스 친화
+- **보너스 영역**: 컴퓨터 비전 → OCR 입력으로 살림
+- **포지셔닝**: "AI 한테 물어보고 빠르게 해결하는 사람"임을 커밋/PR/README에서 자연스럽게 드러내기
+
+## 기술 스택
+
+- Next.js 14 (App Router) + TypeScript
+- Tailwind CSS + shadcn/ui
+- LLM API: OpenAI 또는 Anthropic (추후 확정 — 키 발급 편의로 결정)
+- Vercel 배포
+- GitHub Actions: lint + typecheck + build 체크 (가벼움)
+
+## 차별화 포인트 (GPT 래퍼 인상 피하기 위함)
+
+1. **상황 컨텍스트 입력** — 받는 사람/관계/목적 메타로 톤 보정
+2. **N개 톤 한번에 비교** — 한 입력 → 여러 결과 카드 동시 출력 (스트리밍 UI)
+3. **이미지 OCR 입력** — 카톡/슬랙 캡처 붙여넣기 → 톤 변환 (컴퓨터 비전 어필)
+4. **로그인 없이 히스토리** — localStorage 기반, 가입 마찰 0
+
+## 현재 상태
+
+- [x] 레포 생성 + 초기 커밋 (README + .gitignore placeholder)
+- [ ] PRD 작성 (README.md를 정식 PRD로 확장)
+- [ ] Next.js 스캐폴드
+- [ ] 핵심 톤 변환 API route 구현 (단일 톤부터)
+- [ ] 톤 종류 확장 + 비교 UI
+- [ ] 상황 컨텍스트 입력 폼
+- [ ] OCR 입력 (Tesseract.js 또는 OpenAI Vision)
+- [ ] Vercel 배포 + 환경변수 세팅
+- [ ] README 면접관 모드로 최종 다듬기 (AI 활용 내역 섹션 포함)
+
+## 다음 단계 (우선순위 순)
+
+1. **README.md → PRD 확장** (지금 placeholder)
+2. `npx create-next-app@latest .` 로 Next.js 스캐폴드 (TypeScript, Tailwind, App Router 선택)
+3. LLM API 키 발급 → `.env.local`에 저장
+4. 단일 톤 변환 API route + 최소 UI 구현 (MVP)
+
+## 관련 링크
+
+- GitHub: https://github.com/syc0123/tone-shifter
+- 로컬 경로: `D:\dev\tone-shifter`
+
+## 작업 컨벤션
+
+전역 규칙은 사용자 홈의 CLAUDE.md를 따른다. 이 프로젝트 특화 보강 사항:
+
+- 커밋은 Lore 포맷 + `🐙 Autopus <noreply@autopus.co>` 사인오프 (전역 규칙)
+- AI가 작성한 코드/문서임을 README "AI 활용 내역"에 투명하게 기록
+- 작업 단위는 작게 — 한 번에 한 가지 기능, PR 없이도 커밋 히스토리로 의사결정 흐름이 읽히게
