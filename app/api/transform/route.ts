@@ -1,9 +1,9 @@
 import {
   GeminiError,
-  TONE_PRESETS,
   transformTone,
   type TransformContext,
 } from "@/lib/gemini";
+import { TONES } from "@/lib/tones";
 
 type PostBody = {
   text?: unknown;
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
 
 export async function GET() {
   return Response.json({
-    tones: Object.values(TONE_PRESETS),
+    tones: TONES,
     defaultModel: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
   });
 }
