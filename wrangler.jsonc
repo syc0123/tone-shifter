@@ -1,0 +1,25 @@
+/**
+ * Cloudflare Workers / Pages 배포 설정
+ * 문서: https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * `npm run preview` → 로컬에서 OpenNext 빌드 + wrangler dev
+ * `npm run deploy`  → Cloudflare에 배포
+ *
+ * 환경변수 `GEMINI_API_KEY`는 Cloudflare 대시보드의 Worker > Settings > Variables
+ * 또는 `wrangler secret put GEMINI_API_KEY` 명령어로 등록한다.
+ * 로컬 개발은 `.dev.vars` 파일(.gitignore에 등록됨)을 사용.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tone-shifter",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
