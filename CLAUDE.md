@@ -54,18 +54,19 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - [x] 상황 컨텍스트 입력 폼: 접힘 가능한 advanced 영역 (받는 사람·관계·목적)
 - [x] 첫 Cloudflare Workers 배포 시도 (`tone-shifter.yechul-shin.workers.dev`, 페이지 ChunkLoadError — 디버깅은 사용자 직접 진행)
 - [x] README 진척 사례 추가 (사례 4·5 + 데모 섹션 갱신, 커밋 예정)
+- [x] API quality 일관성 시도 (Q 트랙) — examples 6개로 확장 → 더 fail → 원복 → 한계 인정 README 사례 6에 명시
 - [ ] OCR 입력 (Gemini multimodal — 동일 API, drop-zone placeholder만 있음)
 - [ ] 히스토리 패널 실동작 (localStorage 연동, 현재 placeholder)
-- [ ] API quality 일관성 fix — 짧은 명령형 input 처리 (Q 트랙)
+- [ ] (선택) 짧은 명령형 input fix — Claude/OpenAI escalate 또는 length 기반 라우팅
 - [ ] 배포 chunk error fix (사용자 진행 중)
 
 ## 다음 단계 (우선순위 순)
 
-1. **Q 트랙 (다음)**: Gemini의 짧은 명령형 input 처리 일관성 fix — prompt 추가 튜닝 또는 Claude/OpenAI escalate
-2. **사용자 트랙 (병렬)**: 배포 ChunkLoadError 디버깅 (Next.js 15 다운그레이드 + `@cloudflare/next-on-pages` 또는 OpenNext config 추가 fix)
-3. README 데모 섹션에 배포 URL 확정·스크린샷 캡처 (배포 fix 후)
-4. 차별화 기능 실동작 (OCR Gemini Vision, 히스토리 localStorage)
-5. 모바일 viewport 검토, dark mode 토글 end-to-end 테스트
+1. **사용자 트랙**: 배포 ChunkLoadError 디버깅 (Next.js 15 다운그레이드 + `@cloudflare/next-on-pages` 또는 OpenNext config 추가 fix)
+2. README 데모 섹션에 배포 URL 확정·스크린샷 캡처 (배포 fix 후)
+3. 차별화 기능 실동작 (OCR Gemini Vision, 히스토리 localStorage)
+4. 모바일 viewport 검토, dark mode 토글 end-to-end 테스트
+5. (선택) API quality 추가 escalate — Claude/OpenAI 또는 length 기반 라우팅
 
 ## 관련 링크
 
