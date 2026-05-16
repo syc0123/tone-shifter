@@ -3,7 +3,7 @@
 > 같은 문장을 상황·관계에 맞게 **여러 톤으로 동시에** 변환해주는 웹 도구.
 
 [![Made with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757)](https://www.anthropic.com/claude-code)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
 
 ---
@@ -57,13 +57,14 @@
 
 | 영역 | 선택 | 채택 이유 |
 |------|------|----------|
-| 프레임워크 | **Next.js 14 (App Router)** | API route + SSR을 한 레포에서 처리 — 1인 풀스택 친화 |
+| 프레임워크 | **Next.js 16 (App Router)** | `create-next-app@latest`로 스캐폴드 시 설치된 최신 버전. API route + RSC를 한 레포에서 처리 — 1인 풀스택 친화. Next.js 16은 breaking change가 많아 `AGENTS.md`로 AI 에이전트 가드 동작 중 |
 | 언어 | **TypeScript** | 채용 가산점 + LLM 응답 타입 안정성 |
-| 스타일 | **Tailwind CSS + shadcn/ui** | 디자인 시간 최소화, 결과 카드 UI 빠른 프로토타이핑 |
+| 런타임 | **React 19.2** | Next.js 16 기본 — Server Components / async APIs 활용 |
+| 스타일 | **Tailwind CSS v4 (PostCSS-only)** | v4부터 config 파일 없이 PostCSS만으로 동작, 디자인 토큰은 CSS variable로 |
 | LLM | **Google Gemini API** (`gemini-2.5-flash`) | 무료 티어 + 멀티모달 단일 엔드포인트 → OCR도 같은 API로 통합 처리, 의존성 1개로 축소 |
 | OCR | **Gemini multimodal `generateContent`** | 별도 Vision API 의존성 제거; 한국어 캡처 인식 품질 우수; Edge runtime에서 `fetch`만으로 호출 가능 |
 | 배포 | **Cloudflare Pages** | 이미 계정·도메인 보유 → 셋업 마찰 0; Workers 기반 글로벌 엣지 + 도메인 통합 관리 |
-| 어댑터 | **@cloudflare/next-on-pages** | Next.js 14 App Router를 Cloudflare Pages에서 구동하기 위한 공식 어댑터 |
+| 어댑터 | **Cloudflare 공식 Next.js 어댑터** | Next.js 16 + Cloudflare Pages/Workers 호환성은 Phase C에서 `@opennextjs/cloudflare` 또는 `@cloudflare/next-on-pages` 중 호환되는 쪽으로 확정 |
 | CI | **GitHub Actions** | lint + typecheck + build 가벼운 체크만 |
 
 > 📌 **데이터 정책 투명성 노트**: Gemini 무료 티어는 입력·출력이 Google 모델 학습에 사용될 수 있다 ([공식 문서](https://ai.google.dev/gemini-api/terms)). 본 데모는 사용자가 직접 입력한 톤 변환 콘텐츠를 보낸다는 점만 인지하고 사용해주세요. 민감 정보 입력은 권장하지 않습니다.
