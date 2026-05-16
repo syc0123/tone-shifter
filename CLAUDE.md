@@ -44,7 +44,8 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - [x] 배포 플랫폼 결정 (Vercel → **Cloudflare Pages**, 사용자가 도메인 보유)
 - [x] LLM 선택 (OpenAI/Anthropic → **Gemini API** 멀티모달 무료 티어)
 - [x] Next.js 16 스캐폴드 (`create-next-app@latest .` → Next.js 16.2.6 + React 19.2 + Tailwind v4)
-- [ ] Cloudflare 어댑터 설치·설정 (Next.js 16 호환 어댑터 확인 필요)
+- [x] Cloudflare 어댑터 결정·설치 (`@cloudflare/next-on-pages`는 Next.js 16 미지원 → **`@opennextjs/cloudflare@1.19.10`** + wrangler 4.92 채택, `npm run build` 통과)
+- [x] `.env.example` 추가 (`GEMINI_API_KEY` placeholder + Cloudflare 시크릿 등록 안내)
 - [ ] 핵심 톤 변환 API route 구현 (단일 톤부터, `runtime = 'edge'`)
 - [ ] 톤 종류 확장 + 비교 UI (병렬 스트리밍)
 - [ ] 상황 컨텍스트 입력 폼
@@ -54,12 +55,12 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 
 ## 다음 단계 (우선순위 순)
 
-1. Cloudflare 어댑터 결정 + 설치 (Next.js 16 호환 확인 — `@opennextjs/cloudflare` 권장)
-2. `next.config.ts`에 Edge runtime 기본값·라우트 정책 설정, `wrangler.toml` 또는 `wrangler.jsonc` 추가
-3. `.env.example`에 `GEMINI_API_KEY=` placeholder 추가, 사용자가 `.env.local`에 본인 키 붙여넣기 → Cloudflare Pages 환경변수도 동기화 예정
-4. 단일 톤 변환 API route 작성 (`/api/transform`, `runtime = 'edge'`, Gemini `fetch` 호출)
-5. 최소 UI: 입력 textarea + 톤 선택 + 결과 카드 (MVP 1차)
-6. Cloudflare Pages 초기 배포 → URL 확보 후 README 데모 섹션 업데이트
+1. **사용자 작업**: `.env.local` 파일 생성 후 `GEMINI_API_KEY` 값 채워넣기 (`.env.example` 참조)
+2. 단일 톤 변환 API route 작성 (`/api/transform`, Gemini `fetch` 호출, Cloudflare Workers 런타임 호환 코드)
+3. 최소 UI: 입력 textarea + 톤 선택 + 결과 카드 (MVP 1차) — 기본 `app/page.tsx`의 Vercel boilerplate 교체
+4. `npm run preview`로 OpenNext 빌드·로컬 워커 동작 확인 → 처음으로 Cloudflare 빌드 파이프라인 검증
+5. `wrangler login` + `wrangler secret put GEMINI_API_KEY` → `npm run deploy`로 초기 배포 → URL 확보
+6. README 데모 섹션에 배포 URL·스크린샷 추가
 7. 차별화 기능 단계 도입 (컨텍스트 폼 → 병렬 톤 → OCR → 히스토리)
 
 ## 관련 링크
