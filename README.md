@@ -61,8 +61,9 @@
 | 언어 | **TypeScript** | 채용 가산점 + LLM 응답 타입 안정성 |
 | 스타일 | **Tailwind CSS + shadcn/ui** | 디자인 시간 최소화, 결과 카드 UI 빠른 프로토타이핑 |
 | LLM | **OpenAI 또는 Anthropic API** | (확정 예정) — 키 발급 편의로 결정 |
-| OCR | **Tesseract.js 또는 OpenAI Vision** | 클라이언트 무료 vs 서버 정확도 트레이드오프 후 결정 |
-| 배포 | **Vercel** | Next.js 공식 호스팅, 환경변수·프리뷰 배포 무료 |
+| OCR | **OpenAI Vision API** | 한국어 인식 품질·서버리스 운영 편의 우선; Tesseract.js는 Edge runtime WASM 호환성 이슈로 후보 제외 |
+| 배포 | **Cloudflare Pages** | 이미 계정·도메인 보유 → 셋업 마찰 0; Workers 기반 글로벌 엣지 + 도메인 통합 관리 |
+| 어댑터 | **@cloudflare/next-on-pages** | Next.js 14 App Router를 Cloudflare Pages에서 구동하기 위한 공식 어댑터 |
 | CI | **GitHub Actions** | lint + typecheck + build 가벼운 체크만 |
 
 ---
@@ -102,7 +103,17 @@
 
 > **질문**: "제출 요구는 'PRD + GitHub Repo'인데 배포까지 해야 할까?"
 >
-> AI 답변: 엄격히는 필수 아님. 하지만 (a) 웹 도구라 리뷰어가 직접 써볼 수 있는 가치가 크고, (b) "끝까지 출시한다"는 시그널이 강하며, (c) Vercel + Next.js는 배포 비용이 사실상 0이라 ROI가 높다 → **배포 진행 결정**.
+> AI 답변: 엄격히는 필수 아님. 하지만 (a) 웹 도구라 리뷰어가 직접 써볼 수 있는 가치가 크고, (b) "끝까지 출시한다"는 시그널이 강하며, (c) Next.js 정적·서버리스 배포는 비용이 사실상 0이라 ROI가 높다 → **배포 진행 결정**.
+
+#### 사례 3: 배포 플랫폼 선택 (Vercel → Cloudflare Pages)
+
+> **초안**: Vercel — Next.js 1st-party, zero config. AI가 권장.
+>
+> **사용자 컨텍스트 반영**: 이미 Cloudflare에 도메인·계정·결제가 세팅돼 있음. 셋업 마찰이 사실상 0이고 도메인 통합 관리 이점이 큼 → 권장 뒤집기.
+>
+> **트레이드오프 명시**: Cloudflare Pages는 **Edge runtime 강제**. 차별화 기능 후보였던 Tesseract.js 클라이언트 OCR은 WASM 호환성 리스크가 커서 후보에서 제외하고, OCR을 **OpenAI Vision API로 일원화**. (한국어 인식 품질도 Tesseract보다 우수)
+>
+> **결론**: Cloudflare Pages + `@cloudflare/next-on-pages` 어댑터 채택. 이 결정의 의사결정 흐름 자체가 "AI 권장을 무비판 수용하지 않고 사용자 컨텍스트로 재판단"하는 협업 패턴을 보여준다.
 
 추가 사례는 커밋 히스토리(Lore 포맷의 `Constraint` / `Directive` 트레일러)에서 확인할 수 있다.
 

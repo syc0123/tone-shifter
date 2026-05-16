@@ -19,7 +19,10 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - Next.js 14 (App Router) + TypeScript
 - Tailwind CSS + shadcn/ui
 - LLM API: OpenAI 또는 Anthropic (추후 확정 — 키 발급 편의로 결정)
-- Vercel 배포
+- OCR: OpenAI Vision API (Tesseract.js는 Edge runtime WASM 호환성 이슈로 후보 제외)
+- **Cloudflare Pages 배포** (사용자가 Cloudflare 계정·도메인 이미 보유 — 셋업 마찰 0)
+- 어댑터: `@cloudflare/next-on-pages` (Next.js 14 App Router → Cloudflare Pages)
+- 제약: Cloudflare Pages는 Edge runtime 강제. API route는 `export const runtime = 'edge'` 사용
 - GitHub Actions: lint + typecheck + build 체크 (가벼움)
 
 ## 차별화 포인트 (GPT 래퍼 인상 피하기 위함)
@@ -32,21 +35,23 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 ## 현재 상태
 
 - [x] 레포 생성 + 초기 커밋 (README + .gitignore placeholder)
-- [ ] PRD 작성 (README.md를 정식 PRD로 확장)
-- [ ] Next.js 스캐폴드
-- [ ] 핵심 톤 변환 API route 구현 (단일 톤부터)
-- [ ] 톤 종류 확장 + 비교 UI
+- [x] PRD 작성 (README.md를 정식 PRD로 확장)
+- [x] 배포 플랫폼 결정 (Vercel → **Cloudflare Pages**, 사용자가 도메인 보유)
+- [ ] Next.js 스캐폴드 (`@cloudflare/next-on-pages` 어댑터 포함)
+- [ ] 핵심 톤 변환 API route 구현 (단일 톤부터, `runtime = 'edge'`)
+- [ ] 톤 종류 확장 + 비교 UI (병렬 스트리밍)
 - [ ] 상황 컨텍스트 입력 폼
-- [ ] OCR 입력 (Tesseract.js 또는 OpenAI Vision)
-- [ ] Vercel 배포 + 환경변수 세팅
-- [ ] README 면접관 모드로 최종 다듬기 (AI 활용 내역 섹션 포함)
+- [ ] OCR 입력 (OpenAI Vision API)
+- [ ] Cloudflare Pages 배포 + 환경변수 세팅 (`wrangler` CLI 또는 대시보드)
+- [ ] README 면접관 모드로 최종 다듬기 (배포 URL·스크린샷 추가)
 
 ## 다음 단계 (우선순위 순)
 
-1. **README.md → PRD 확장** (지금 placeholder)
-2. `npx create-next-app@latest .` 로 Next.js 스캐폴드 (TypeScript, Tailwind, App Router 선택)
-3. LLM API 키 발급 → `.env.local`에 저장
+1. `npx create-next-app@latest .` 로 Next.js 스캐폴드 (TypeScript, Tailwind, App Router 선택)
+2. `@cloudflare/next-on-pages` 어댑터 설치 + `next.config.js`에 Edge runtime 설정
+3. LLM API 키 발급 → `.env.local`에 저장 (Cloudflare Pages 환경변수도 동기화)
 4. 단일 톤 변환 API route + 최소 UI 구현 (MVP)
+5. Cloudflare Pages 초기 배포 → URL 확보 후 README 데모 섹션 업데이트
 
 ## 관련 링크
 
