@@ -33,6 +33,7 @@ Thumbs.db
 # cloudflare
 .wrangler/
 .dev.vars
+.open-next/
 
 # claude design handoff (staging only)
 .handoff/
