@@ -5,6 +5,9 @@ import {
 } from "@/lib/gemini";
 import { TONES } from "@/lib/tones";
 
+// Cloudflare Pages는 Edge runtime만 지원
+export const runtime = "edge";
+
 type PostBody = {
   text?: unknown;
   tone?: unknown;
