@@ -18,8 +18,10 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 
 - Next.js 14 (App Router) + TypeScript
 - Tailwind CSS + shadcn/ui
-- LLM API: OpenAI 또는 Anthropic (추후 확정 — 키 발급 편의로 결정)
-- OCR: OpenAI Vision API (Tesseract.js는 Edge runtime WASM 호환성 이슈로 후보 제외)
+- **LLM + OCR: Google Gemini API (`gemini-2.5-flash`, 무료 티어, 멀티모달 단일 엔드포인트)**
+  - 환경변수: `GEMINI_API_KEY` (사용자가 Google AI Studio에서 발급 완료)
+  - 호출: `fetch` 기반 REST API → Cloudflare Edge runtime 호환
+  - 데이터 정책: 무료 티어 입력·출력은 Google 학습에 사용됨 (README에 투명성 노트 명시)
 - **Cloudflare Pages 배포** (사용자가 Cloudflare 계정·도메인 이미 보유 — 셋업 마찰 0)
 - 어댑터: `@cloudflare/next-on-pages` (Next.js 14 App Router → Cloudflare Pages)
 - 제약: Cloudflare Pages는 Edge runtime 강제. API route는 `export const runtime = 'edge'` 사용
@@ -41,15 +43,15 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - [ ] 핵심 톤 변환 API route 구현 (단일 톤부터, `runtime = 'edge'`)
 - [ ] 톤 종류 확장 + 비교 UI (병렬 스트리밍)
 - [ ] 상황 컨텍스트 입력 폼
-- [ ] OCR 입력 (OpenAI Vision API)
-- [ ] Cloudflare Pages 배포 + 환경변수 세팅 (`wrangler` CLI 또는 대시보드)
+- [ ] OCR 입력 (Gemini multimodal — 동일 API)
+- [ ] Cloudflare Pages 배포 + 환경변수 세팅 (`wrangler` CLI 또는 대시보드, `GEMINI_API_KEY` 등록)
 - [ ] README 면접관 모드로 최종 다듬기 (배포 URL·스크린샷 추가)
 
 ## 다음 단계 (우선순위 순)
 
 1. `npx create-next-app@latest .` 로 Next.js 스캐폴드 (TypeScript, Tailwind, App Router 선택)
 2. `@cloudflare/next-on-pages` 어댑터 설치 + `next.config.js`에 Edge runtime 설정
-3. LLM API 키 발급 → `.env.local`에 저장 (Cloudflare Pages 환경변수도 동기화)
+3. Gemini API 키를 `.env.local`에 저장 (`GEMINI_API_KEY=...`, 사용자가 이미 발급 완료) + Cloudflare Pages 환경변수도 동기화
 4. 단일 톤 변환 API route + 최소 UI 구현 (MVP)
 5. Cloudflare Pages 초기 배포 → URL 확보 후 README 데모 섹션 업데이트
 

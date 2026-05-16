@@ -60,11 +60,13 @@
 | 프레임워크 | **Next.js 14 (App Router)** | API route + SSR을 한 레포에서 처리 — 1인 풀스택 친화 |
 | 언어 | **TypeScript** | 채용 가산점 + LLM 응답 타입 안정성 |
 | 스타일 | **Tailwind CSS + shadcn/ui** | 디자인 시간 최소화, 결과 카드 UI 빠른 프로토타이핑 |
-| LLM | **OpenAI 또는 Anthropic API** | (확정 예정) — 키 발급 편의로 결정 |
-| OCR | **OpenAI Vision API** | 한국어 인식 품질·서버리스 운영 편의 우선; Tesseract.js는 Edge runtime WASM 호환성 이슈로 후보 제외 |
+| LLM | **Google Gemini API** (`gemini-2.5-flash`) | 무료 티어 + 멀티모달 단일 엔드포인트 → OCR도 같은 API로 통합 처리, 의존성 1개로 축소 |
+| OCR | **Gemini multimodal `generateContent`** | 별도 Vision API 의존성 제거; 한국어 캡처 인식 품질 우수; Edge runtime에서 `fetch`만으로 호출 가능 |
 | 배포 | **Cloudflare Pages** | 이미 계정·도메인 보유 → 셋업 마찰 0; Workers 기반 글로벌 엣지 + 도메인 통합 관리 |
 | 어댑터 | **@cloudflare/next-on-pages** | Next.js 14 App Router를 Cloudflare Pages에서 구동하기 위한 공식 어댑터 |
 | CI | **GitHub Actions** | lint + typecheck + build 가벼운 체크만 |
+
+> 📌 **데이터 정책 투명성 노트**: Gemini 무료 티어는 입력·출력이 Google 모델 학습에 사용될 수 있다 ([공식 문서](https://ai.google.dev/gemini-api/terms)). 본 데모는 사용자가 직접 입력한 톤 변환 콘텐츠를 보낸다는 점만 인지하고 사용해주세요. 민감 정보 입력은 권장하지 않습니다.
 
 ---
 
@@ -133,7 +135,7 @@ npm install
 
 # 3. 환경변수 설정
 cp .env.example .env.local
-# .env.local 에 OPENAI_API_KEY 또는 ANTHROPIC_API_KEY 입력
+# .env.local 에 GEMINI_API_KEY 입력 (https://aistudio.google.com/apikey 에서 무료 발급)
 
 # 4. 개발 서버
 npm run dev
