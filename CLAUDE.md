@@ -26,8 +26,9 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
   - 호출: `fetch` 기반 REST API → Cloudflare Edge runtime 호환
   - 데이터 정책: 무료 티어 입력·출력은 Google 학습에 사용됨 (README에 투명성 노트 명시)
 - **Cloudflare Pages 배포** (사용자가 Cloudflare 계정·도메인 이미 보유 — 셋업 마찰 0)
-- 어댑터: Phase C에서 Next.js 16 호환 확인 후 `@opennextjs/cloudflare` 또는 `@cloudflare/next-on-pages` 중 선택
-- 제약: Cloudflare Pages는 Edge runtime 강제. API route는 `export const runtime = 'edge'` 사용
+- 어댑터: **`@opennextjs/cloudflare@1.19.10`** 채택 (`@cloudflare/next-on-pages`는 Next.js 16 미지원)
+- 제약: Cloudflare Workers 런타임. OpenNext가 Next.js → Worker 번들 변환 담당
+- **알려진 호환성 이슈**: Next.js 16의 Turbopack production chunk path를 OpenNext 1.19.10이 런타임에 resolve 못 함 → 배포는 성공하지만 페이지 접속 시 `ChunkLoadError` 발생. 사용자가 직접 디버깅 진행 중 (D2 Next.js 15 다운그레이드 / 옵션 검토)
 - GitHub Actions: lint + typecheck + build 체크 (가벼움)
 
 ## 차별화 포인트 (GPT 래퍼 인상 피하기 위함)
@@ -47,22 +48,24 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - [x] Cloudflare 어댑터 결정·설치 (`@cloudflare/next-on-pages`는 Next.js 16 미지원 → **`@opennextjs/cloudflare@1.19.10`** + wrangler 4.92 채택, `npm run build` 통과)
 - [x] `.env.example` 추가 (`GEMINI_API_KEY` placeholder + Cloudflare 시크릿 등록 안내)
 - [x] 핵심 톤 변환 API route 구현 단일 톤 1차 컷 (`POST /api/transform`, `lib/gemini.ts` 분리, 빌드 통과)
-- [ ] 단일 톤 API 스모크 테스트 (`.env.local` 설정 후 `curl`로 실제 호출 검증)
-- [ ] 톤 종류 확장 + 비교 UI (병렬 스트리밍)
-- [ ] 상황 컨텍스트 입력 폼
-- [ ] OCR 입력 (Gemini multimodal — 동일 API)
-- [ ] Cloudflare Pages 배포 + 환경변수 세팅 (`wrangler` CLI 또는 대시보드, `GEMINI_API_KEY` 등록)
-- [ ] README 면접관 모드로 최종 다듬기 (배포 URL·스크린샷 추가)
+- [x] 단일 톤 API 스모크 테스트 (`gemini-2.5-pro`로 변경 후 통과, 일관성 이슈는 Q 트랙)
+- [x] Claude Design 디자인 의뢰 + zip handoff + Next.js 통합 (사례 4, 커밋 `dc105b7`)
+- [x] 톤 종류 확장 + 비교 UI (병렬 스트리밍): 4톤 칩 + 결과 카드 그리드
+- [x] 상황 컨텍스트 입력 폼: 접힘 가능한 advanced 영역 (받는 사람·관계·목적)
+- [x] 첫 Cloudflare Workers 배포 시도 (`tone-shifter.yechul-shin.workers.dev`, 페이지 ChunkLoadError — 디버깅은 사용자 직접 진행)
+- [x] README 진척 사례 추가 (사례 4·5 + 데모 섹션 갱신, 커밋 예정)
+- [ ] OCR 입력 (Gemini multimodal — 동일 API, drop-zone placeholder만 있음)
+- [ ] 히스토리 패널 실동작 (localStorage 연동, 현재 placeholder)
+- [ ] API quality 일관성 fix — 짧은 명령형 input 처리 (Q 트랙)
+- [ ] 배포 chunk error fix (사용자 진행 중)
 
 ## 다음 단계 (우선순위 순)
 
-1. **사용자 작업**: `.env.local` 파일 생성 후 `GEMINI_API_KEY` 값 채워넣기 (`.env.example` 참조)
-2. 단일 톤 변환 API route 작성 (`/api/transform`, Gemini `fetch` 호출, Cloudflare Workers 런타임 호환 코드)
-3. 최소 UI: 입력 textarea + 톤 선택 + 결과 카드 (MVP 1차) — 기본 `app/page.tsx`의 Vercel boilerplate 교체
-4. `npm run preview`로 OpenNext 빌드·로컬 워커 동작 확인 → 처음으로 Cloudflare 빌드 파이프라인 검증
-5. `wrangler login` + `wrangler secret put GEMINI_API_KEY` → `npm run deploy`로 초기 배포 → URL 확보
-6. README 데모 섹션에 배포 URL·스크린샷 추가
-7. 차별화 기능 단계 도입 (컨텍스트 폼 → 병렬 톤 → OCR → 히스토리)
+1. **Q 트랙 (다음)**: Gemini의 짧은 명령형 input 처리 일관성 fix — prompt 추가 튜닝 또는 Claude/OpenAI escalate
+2. **사용자 트랙 (병렬)**: 배포 ChunkLoadError 디버깅 (Next.js 15 다운그레이드 + `@cloudflare/next-on-pages` 또는 OpenNext config 추가 fix)
+3. README 데모 섹션에 배포 URL 확정·스크린샷 캡처 (배포 fix 후)
+4. 차별화 기능 실동작 (OCR Gemini Vision, 히스토리 localStorage)
+5. 모바일 viewport 검토, dark mode 토글 end-to-end 테스트
 
 ## 관련 링크
 

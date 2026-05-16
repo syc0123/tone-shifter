@@ -32,8 +32,8 @@
 ## ✨ 핵심 기능
 
 ### MVP (1차 목표 — 단일 사용자 시나리오)
-- 단일 텍스트 입력 → **여러 톤(정중·캐주얼·직설·공손 등) 결과 동시 출력**
-- 결과 카드 클릭 한 번으로 복사
+- 단일 텍스트 입력 → **여러 톤(정중·캐주얼·직설·공감) 결과 동시 출력**
+- 결과 카드 복사 버튼 한 번으로 복사
 - 입력 히스토리 로컬 저장 (로그인 없음)
 
 ### 차별화 포인트 *(GPT 래퍼 인상을 피하기 위한 의도적 설계)*
@@ -63,8 +63,8 @@
 | 스타일 | **Tailwind CSS v4 (PostCSS-only)** | v4부터 config 파일 없이 PostCSS만으로 동작, 디자인 토큰은 CSS variable로 |
 | LLM | **Google Gemini API** (`gemini-2.5-flash`) | 무료 티어 + 멀티모달 단일 엔드포인트 → OCR도 같은 API로 통합 처리, 의존성 1개로 축소 |
 | OCR | **Gemini multimodal `generateContent`** | 별도 Vision API 의존성 제거; 한국어 캡처 인식 품질 우수; Edge runtime에서 `fetch`만으로 호출 가능 |
-| 배포 | **Cloudflare Pages** | 이미 계정·도메인 보유 → 셋업 마찰 0; Workers 기반 글로벌 엣지 + 도메인 통합 관리 |
-| 어댑터 | **Cloudflare 공식 Next.js 어댑터** | Next.js 16 + Cloudflare Pages/Workers 호환성은 Phase C에서 `@opennextjs/cloudflare` 또는 `@cloudflare/next-on-pages` 중 호환되는 쪽으로 확정 |
+| 배포 | **Cloudflare Workers** | 이미 계정·도메인 보유 → 셋업 마찰 0; 글로벌 엣지 + 도메인 통합 관리. (배포 자체는 성공, 런타임 호환성 디버깅 진행 중 — 아래 *사례 5* 참조) |
+| 어댑터 | **`@opennextjs/cloudflare@1.19.10`** | `@cloudflare/next-on-pages`는 `next: <=15.5.2`까지만 지원 → Next.js 16 호환 OpenNext 채택. peerDep 통과, 다만 Turbopack chunk path와의 호환성 미흡 발견 |
 | CI | **GitHub Actions** | lint + typecheck + build 가벼운 체크만 |
 
 > 📌 **데이터 정책 투명성 노트**: Gemini 무료 티어는 입력·출력이 Google 모델 학습에 사용될 수 있다 ([공식 문서](https://ai.google.dev/gemini-api/terms)). 본 데모는 사용자가 직접 입력한 톤 변환 콘텐츠를 보낸다는 점만 인지하고 사용해주세요. 민감 정보 입력은 권장하지 않습니다.
@@ -108,15 +108,48 @@
 >
 > AI 답변: 엄격히는 필수 아님. 하지만 (a) 웹 도구라 리뷰어가 직접 써볼 수 있는 가치가 크고, (b) "끝까지 출시한다"는 시그널이 강하며, (c) Next.js 정적·서버리스 배포는 비용이 사실상 0이라 ROI가 높다 → **배포 진행 결정**.
 
-#### 사례 3: 배포 플랫폼 선택 (Vercel → Cloudflare Pages)
+#### 사례 3: 배포 플랫폼·LLM 통합 의사결정 흐름
 
-> **초안**: Vercel — Next.js 1st-party, zero config. AI가 권장.
+> **초안 (AI 권장)**: Vercel + OpenAI/Anthropic 별도 키 + Tesseract.js OCR. Next.js zero-config.
 >
-> **사용자 컨텍스트 반영**: 이미 Cloudflare에 도메인·계정·결제가 세팅돼 있음. 셋업 마찰이 사실상 0이고 도메인 통합 관리 이점이 큼 → 권장 뒤집기.
+> **사용자 컨텍스트 반영**: 이미 Cloudflare 계정·도메인 보유 + Gemini 무료 키 발급 완료 → 권장 모두 뒤집기.
 >
-> **트레이드오프 명시**: Cloudflare Pages는 **Edge runtime 강제**. 차별화 기능 후보였던 Tesseract.js 클라이언트 OCR은 WASM 호환성 리스크가 커서 후보에서 제외하고, OCR을 **OpenAI Vision API로 일원화**. (한국어 인식 품질도 Tesseract보다 우수)
+> **연쇄 트레이드오프**:
+> - Cloudflare = Edge runtime 강제 → Tesseract.js(WASM) 후보 제외
+> - Gemini는 멀티모달 단일 엔드포인트 → 별도 Vision API 의존성 제거, **LLM·OCR 모두 Gemini로 일원화**
+> - `@cloudflare/next-on-pages`는 Next.js 15까지만 지원 → Next.js 16 호환되는 **`@opennextjs/cloudflare` 어댑터** 채택
 >
-> **결론**: Cloudflare Pages + `@cloudflare/next-on-pages` 어댑터 채택. 이 결정의 의사결정 흐름 자체가 "AI 권장을 무비판 수용하지 않고 사용자 컨텍스트로 재판단"하는 협업 패턴을 보여준다.
+> **포인트**: AI 초안 한 번에 끝나지 않고 사용자 컨텍스트를 한 번 더 반영해 *연쇄적으로* 결정을 뒤집은 흐름. 의존성 4개 → 2개로 정리.
+
+#### 사례 4: UI 디자인을 Claude Design에 위임
+
+> **상황**: UI 컨셉은 명확했지만 Hi-Fi 디자인을 직접 그리는 데 시간 cost가 큼.
+>
+> **위임 흐름**:
+> 1. Claude Code(터미널)에서 Chrome MCP로 `claude.ai/design`을 직접 조작 → 프로젝트 생성·브리프 입력
+> 2. 브리프 핵심: "한국어 메시지 톤 변환 도구. 4톤 멀티 선택 → 그리드 비교. 미니멀 프로덕티비티 분위기(Linear/Notion). Pretendard 우선. Next.js 16 + Tailwind v4 + 한국어 UI. API 호출 형상 명시."
+> 3. Claude Design이 디자인 시스템(컬러·타이포·간격)을 자체 *선언* 후 빌드 → React 프로토타입 + Next.js 핸드오프 코드 자동 생성
+> 4. Share → "Handoff to Claude Code" → zip 다운로드
+> 5. Next.js 통합: 디자인 코드(`app/page.tsx`, `components/*.tsx`, `lib/tones.ts`)는 그대로 가져오고, `app/api/transform/route.ts`는 Claude Design이 만든 echo stub 대신 우리가 미리 작성한 Gemini 호출 버전 유지
+>
+> **포인트**: AI 도구 두 개(Claude Code + Claude Design)를 *간접 협업*시킨 사례. 사람이 양쪽을 brokering하는 게 아니라, Claude Code가 Chrome MCP로 Claude Design을 직접 조작한 자동화 흐름. 디자인 결정(예: 톤 라벨 한·영 이중 표기, OKlCh 색상 dot)도 디자인 측에서 자동으로 옴.
+
+#### 사례 5: 배포 시 호환성 문제 — 솔직한 디버깅 기록
+
+> **상황**: `npm run deploy`로 Cloudflare Workers 배포는 성공(URL 발급), 페이지 접속 시 **`ChunkLoadError: Failed to load chunk server/chunks/ssr/[root-of-the-server]__*.js`** 발생.
+>
+> **분석**:
+> - Next.js 16부터 **Turbopack이 유일한 production 빌더** (webpack fallback 제거)
+> - `@opennextjs/cloudflare@1.19.10`의 peerDep는 `next >= 16.2.6`을 포함하지만, Turbopack이 생성하는 chunk path 패턴(`[root-of-the-server]__hash._.js`)을 런타임에서 resolve 못 함
+> - `--no-turbopack` 플래그 시도 → Next.js 16에서 제거됨 (`error: unknown option`)
+>
+> **대안 옵션 비교** (시간·성공률 trade-off):
+> - **D1**: OpenNext config 추가 fix (시간 30분, 성공률 50%)
+> - **D2**: Next.js 15.5.2 + `@cloudflare/next-on-pages` 다운그레이드 (1시간+, 90%)
+> - **D3**: Vercel로 배포 플랫폼 변경 (10분, 100%, Cloudflare 컨셉 손상)
+> - **D4**: 배포 일시 보류, README·API quality 우선
+>
+> **포인트**: 첫 시도 실패를 **숨기지 않고 README에 명시**한다. 토이 프로젝트는 "AI 활용 경험"을 평가하는 자리고, 한 번에 동작하는 코드보다 **막힌 지점 발견 → 원인 분리 → 옵션 비교 → 의사결정**의 흐름이 더 valid한 시그널이라고 판단.
 
 추가 사례는 커밋 히스토리(Lore 포맷의 `Constraint` / `Directive` 트레일러)에서 확인할 수 있다.
 
@@ -124,7 +157,7 @@
 
 ## 🚀 실행 방법
 
-> ⚠️ **현재 상태**: PRD 단계 — Next.js 스캐폴드 직전. 아래는 스캐폴드 이후 기준 가이드.
+**현재 상태**: Next.js 16 스캐폴드 + UI 통합 + 로컬 dev 동작 검증 완료. Cloudflare 배포는 런타임 호환성 디버깅 중 (*사례 5* 참조).
 
 ```bash
 # 1. 클론
@@ -141,15 +174,27 @@ cp .env.example .env.local
 # 4. 개발 서버
 npm run dev
 # 브라우저에서 http://localhost:3000 접속
+
+# (선택) 배포 — Cloudflare Workers
+# wrangler login + wrangler secret put GEMINI_API_KEY 사전 필요
+npm run deploy
 ```
 
 ---
 
 ## 🌐 데모
 
-**배포 URL**: _배포 후 추가 예정 (Vercel)_
+**배포 URL**: <https://tone-shifter.yechul-shin.workers.dev> *(현재 OpenNext + Next.js 16 Turbopack chunk 호환성 이슈로 페이지 렌더링 실패 — 디버깅 진행 중. 로컬 `npm run dev`에서는 정상 동작.)*
 
-데모 GIF / 스크린샷도 MVP 완성 시점에 본 섹션에 추가한다.
+**로컬 동작 검증 결과** *(`npm run dev` + 실제 Gemini 호출)*:
+
+- 메인 화면: 좌상단 `tone-shifter v0.1` 로고, 큰 카피 *"같은 말, 네 가지 결으로."*, textarea + 예시 칩 3개, 톤 칩 4개(정중·캐주얼·직설·공감), 상황 컨텍스트(접힘), 우하단 `변환하기 ⌘↵`
+- 변환 입력 *"내일 회의 30분만 늦출 수 있을까요?"* → 4톤 병렬 호출 → 0.7-1.5초 내 카드 4개 채워짐. 예시 결과:
+  - **정중**: 내일 회의를 30분 뒤로 조정하는 것이 가능할지 여쭙니다.
+  - **캐주얼**: 내일 회의 30분만 늦춰도 돼?
+- 카드 단위로 모델명(`gemini-2.5-pro`)·글자수·복사 버튼 표시. 변환 실패 시 카드 단독으로 에러 상태 (다른 톤은 계속 진행).
+
+**스크린샷**: 캡처 파일은 `docs/screenshots/`에 누적 예정. 가장 빠른 직접 확인 방법은 위 실행 방법대로 로컬 dev 서버를 띄워 `http://localhost:3000` 접속.
 
 ---
 
