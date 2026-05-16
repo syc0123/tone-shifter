@@ -46,7 +46,8 @@ AI 코딩 툴(Claude Code) 활용 평가용 1인 토이 프로젝트. 채용 글
 - [x] Next.js 16 스캐폴드 (`create-next-app@latest .` → Next.js 16.2.6 + React 19.2 + Tailwind v4)
 - [x] Cloudflare 어댑터 결정·설치 (`@cloudflare/next-on-pages`는 Next.js 16 미지원 → **`@opennextjs/cloudflare@1.19.10`** + wrangler 4.92 채택, `npm run build` 통과)
 - [x] `.env.example` 추가 (`GEMINI_API_KEY` placeholder + Cloudflare 시크릿 등록 안내)
-- [ ] 핵심 톤 변환 API route 구현 (단일 톤부터, `runtime = 'edge'`)
+- [x] 핵심 톤 변환 API route 구현 단일 톤 1차 컷 (`POST /api/transform`, `lib/gemini.ts` 분리, 빌드 통과)
+- [ ] 단일 톤 API 스모크 테스트 (`.env.local` 설정 후 `curl`로 실제 호출 검증)
 - [ ] 톤 종류 확장 + 비교 UI (병렬 스트리밍)
 - [ ] 상황 컨텍스트 입력 폼
 - [ ] OCR 입력 (Gemini multimodal — 동일 API)
