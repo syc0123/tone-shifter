@@ -224,7 +224,7 @@ D1(Workers + OpenNext)에서 Next.js 16 Turbopack chunk 호환성으로 막힌 �
 
 ## 📜 라이선스
 
-MIT License — 자세한 내용은 추후 `LICENSE` 파일 참고.
+MIT License — 자세한 내용은 [`LICENSE`](LICENSE) 파일 참고.
 
 ---
 
