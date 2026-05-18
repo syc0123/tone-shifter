@@ -3,7 +3,7 @@
 > 같은 문장을 상황·관계에 맞게 **여러 톤으로 동시에** 변환해주는 웹 도구.
 
 [![Made with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757)](https://www.anthropic.com/claude-code)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5.2-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
 
 ---
@@ -25,7 +25,7 @@
 - ChatGPT는 한 번에 한 가지 톤만 보여줘서 비교 마찰이 크다.
 - 받는 사람과의 관계·상황을 매 요청마다 풀어 설명해야 한다.
 
-**우리의 해법**: 메타 입력(받는 사람·관계·목적) + N개 톤 병렬 출력 + 캡처 OCR로 마찰을 모두 제거한다.
+**해법**: 메타 입력(받는 사람·관계·목적) + N개 톤 병렬 출력 + 캡처 OCR(예정)로 마찰을 제거한다.
 
 ---
 
@@ -42,8 +42,8 @@
 |---|------|--------------|
 | 1 | **상황 컨텍스트 메타 입력** | 받는 사람(상사/동료/거래처), 관계, 목적을 폼으로 받아 톤 보정 정확도를 끌어올린다 |
 | 2 | **N개 톤 병렬 스트리밍 UI** | 여러 결과를 동시에 흘려보여 비교 마찰을 최소화한다 |
-| 3 | **이미지 OCR 입력** | 카톡·슬랙 캡처 붙여넣기 → 원문 추출 → 톤 변환 (CV 영역 어필) |
-| 4 | **로그인 없는 히스토리** | localStorage 기반, 가입 마찰 0 |
+| 3 | **이미지 OCR 입력** *(자리 마련, 실동작 예정)* | 카톡·슬랙 캡처 붙여넣기 → 원문 추출 → 톤 변환. Gemini multimodal로 동일 API에서 처리 (CV 영역 어필) |
+| 4 | **로그인 없는 히스토리** *(자리 마련, 실동작 예정)* | localStorage 기반, 가입 마찰 0 |
 
 ### 향후 로드맵
 - 사용자 정의 톤 프리셋 저장·공유
@@ -57,15 +57,15 @@
 
 | 영역 | 선택 | 채택 이유 |
 |------|------|----------|
-| 프레임워크 | **Next.js 16 (App Router)** | `create-next-app@latest`로 스캐폴드 시 설치된 최신 버전. API route + RSC를 한 레포에서 처리 — 1인 풀스택 친화. Next.js 16은 breaking change가 많아 `AGENTS.md`로 AI 에이전트 가드 동작 중 |
+| 프레임워크 | **Next.js 15.5.2 (App Router)** | 처음 `create-next-app@latest`로 16이 설치됐으나 Cloudflare 어댑터 호환성으로 15.5.2로 다운그레이드 (*사례 5* 참조). App Router + API route + RSC를 한 레포에서 처리 — 1인 풀스택 친화 |
 | 언어 | **TypeScript** | 채용 가산점 + LLM 응답 타입 안정성 |
-| 런타임 | **React 19.2** | Next.js 16 기본 — Server Components / async APIs 활용 |
+| 런타임 | **React 18.3.1** | next-on-pages 어댑터의 안정 호환 범위 (React 19에서 다운그레이드) |
 | 스타일 | **Tailwind CSS v4 (PostCSS-only)** | v4부터 config 파일 없이 PostCSS만으로 동작, 디자인 토큰은 CSS variable로 |
-| LLM | **Google Gemini API** (`gemini-2.5-flash`) | 무료 티어 + 멀티모달 단일 엔드포인트 → OCR도 같은 API로 통합 처리, 의존성 1개로 축소 |
-| OCR | **Gemini multimodal `generateContent`** | 별도 Vision API 의존성 제거; 한국어 캡처 인식 품질 우수; Edge runtime에서 `fetch`만으로 호출 가능 |
-| 배포 | **Cloudflare Workers** | 이미 계정·도메인 보유 → 셋업 마찰 0; 글로벌 엣지 + 도메인 통합 관리. (배포 자체는 성공, 런타임 호환성 디버깅 진행 중 — 아래 *사례 5* 참조) |
-| 어댑터 | **`@opennextjs/cloudflare@1.19.10`** | `@cloudflare/next-on-pages`는 `next: <=15.5.2`까지만 지원 → Next.js 16 호환 OpenNext 채택. peerDep 통과, 다만 Turbopack chunk path와의 호환성 미흡 발견 |
-| CI | **GitHub Actions** | lint + typecheck + build 가벼운 체크만 |
+| LLM | **Google Gemini API** (`gemini-2.5-flash` 기본, `2.5-pro` 옵션) | 무료 티어 + 멀티모달 단일 엔드포인트 → OCR도 같은 API로 통합, 의존성 1개로 축소 |
+| OCR | **Gemini multimodal `generateContent`** | 별도 Vision API 의존성 제거; 한국어 캡처 인식 품질 우수; Edge runtime에서 `fetch`만으로 호출 가능 *(실동작 예정)* |
+| 배포 | **Cloudflare Pages** | 이미 계정·도메인 보유 → 셋업 마찰 0; Linux 빌드 컨테이너가 GitHub push 시 자동 빌드·배포 |
+| 어댑터 | **`@cloudflare/next-on-pages@1.13.16`** | Next.js 15 대응 공식 어댑터. (Workers + OpenNext 1.19.10 시도는 Next.js 16 호환성으로 막혀 *사례 5*에서 교체) |
+| CI | **Cloudflare Pages 자체 빌드** | main 브랜치 push 시 Pages가 Linux 컨테이너에서 자동 빌드·배포 — 별도 GitHub Actions 불요 |
 
 > 📌 **데이터 정책 투명성 노트**: Gemini 무료 티어는 입력·출력이 Google 모델 학습에 사용될 수 있다 ([공식 문서](https://ai.google.dev/gemini-api/terms)). 본 데모는 사용자가 직접 입력한 톤 변환 콘텐츠를 보낸다는 점만 인지하고 사용해주세요. 민감 정보 입력은 권장하지 않습니다.
 
@@ -119,7 +119,7 @@
 > - Gemini는 멀티모달 단일 엔드포인트 → 별도 Vision API 의존성 제거, **LLM·OCR 모두 Gemini로 일원화**
 > - `@cloudflare/next-on-pages`는 Next.js 15까지만 지원 → Next.js 16 호환되는 **`@opennextjs/cloudflare` 어댑터** 채택
 >
-> **포인트**: AI 초안 한 번에 끝나지 않고 사용자 컨텍스트를 한 번 더 반영해 *연쇄적으로* 결정을 뒤집은 흐름. 의존성 4개 → 2개로 정리.
+> **포인트**: AI 초안 한 번에 끝나지 않고 사용자 컨텍스트를 한 번 더 반영해 *연쇄적으로* 결정을 뒤집은 흐름. 의존성 4개 → 2개로 정리. *(여기서 채택한 OpenNext 어댑터는 사례 5에서 Next.js 16 호환성 이슈로 next-on-pages로 다시 교체된다.)*
 
 #### 사례 4: UI 디자인을 Claude Design에 위임
 
@@ -161,7 +161,7 @@
 > 1. 모델 업그레이드 `gemini-2.5-flash` → `gemini-2.5-pro` ✓ 자연스러운 input은 개선
 > 2. Few-shot example 4개 → 6개로 확장(짧은 명령형 케이스 명시) ✗ 더 나빠짐 — 모델이 input을 "깨진 문자"로 오해하는 새 hallucination
 > 3. System instruction 강화(원칙 5개 → 명시적 4-clause로 확장) ✗ 효과 미미
-> 4. **결정**: 원복(dc105b7 상태). 짧은 명령형 한계는 인정하고 README에 명시.
+> 4. **결정**: 원복(이전 안정 구성). 짧은 명령형 한계는 인정하고 README에 명시.
 >
 > **교훈**: prompt engineering에서 *"더 많은 예시 = 더 좋은 결과"가 늘 성립하지 않는다*. 예시·instruction 양이 늘수록 noise가 커져 모델이 task에서 벗어남. zero-shot에 가까운 단순함이 짧고 모호한 input에선 오히려 안전. **간결성도 디자인 결정**.
 >
@@ -173,7 +173,7 @@
 
 ## 🚀 실행 방법
 
-**현재 상태**: Next.js 16 스캐폴드 + UI 통합 + 로컬 dev 동작 검증 완료. Cloudflare 배포는 런타임 호환성 디버깅 중 (*사례 5* 참조).
+**현재 상태**: 배포 완료 ([tone-shifter.pages.dev](https://tone-shifter.pages.dev)) — UI · 4톤 병렬 변환 라이브 동작 검증. 로컬 dev 서버도 정상.
 
 ```bash
 # 1. 클론
@@ -191,9 +191,13 @@ cp .env.example .env.local
 npm run dev
 # 브라우저에서 http://localhost:3000 접속
 
-# (선택) 배포 — Cloudflare Workers
-# wrangler login + wrangler secret put GEMINI_API_KEY 사전 필요
-npm run deploy
+# (선택) 배포 — Cloudflare Pages
+# Pages는 GitHub repo 연동 후 push 시 자동 빌드·배포 (Windows 로컬 빌드 불가)
+# dashboard → Workers & Pages → Create → Pages → Connect to Git
+# → Framework preset: Next.js (자동 감지)
+# → Environment variables: GEMINI_API_KEY (Secret 타입)
+# → Save and Deploy
+# 이후 main 브랜치 push마다 자동 재배포. 환경변수 변경 후엔 Retry deployment 한 번 필요
 ```
 
 ---
@@ -206,7 +210,7 @@ D1(Workers + OpenNext)에서 Next.js 16 Turbopack chunk 호환성으로 막힌 �
 
 **로컬 동작 검증 결과** *(`npm run dev` + 실제 Gemini 호출)*:
 
-- 메인 화면: 좌상단 `tone-shifter v0.1` 로고, 큰 카피 *"같은 말, 네 가지 결으로."*, textarea + 예시 칩 3개, 톤 칩 4개(정중·캐주얼·직설·공감), 상황 컨텍스트(접힘), 우하단 `변환하기 ⌘↵`
+- 메인 화면: 좌상단 `tone-shifter v0.1` 로고, 큰 카피 *"같은 말, 네 가지 결로."*, textarea + 예시 칩 3개, 톤 칩 4개(정중·캐주얼·직설·공감), 상황 컨텍스트(접힘), 우하단 `변환하기 ⌘↵`
 - 변환 입력 *"내일 회의 30분만 늦출 수 있을까요?"* → 4톤 병렬 호출 → 0.7-1.5초 내 카드 4개 채워짐. 예시 결과:
   - **정중**: 내일 회의를 30분 뒤로 조정하는 것이 가능할지 여쭙니다.
   - **캐주얼**: 내일 회의 30분만 늦춰도 돼?
