@@ -4,8 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { ToneChip } from "@/components/tone-chip";
 import { ResultCard } from "@/components/result-card";
 import { ContextForm } from "@/components/context-form";
-import { DropZone } from "@/components/drop-zone";
-import { HistoryPanel } from "@/components/history-panel";
 import { Sparkle, Spinner, Moon, Sun } from "@/components/icons";
 import { TONES, type ToneId } from "@/lib/tones";
 
@@ -108,8 +106,14 @@ export default function Page() {
           <span className="font-mono text-[11px] text-[var(--muted)] px-1.5 py-0.5 border border-[var(--border)] rounded">v0.1</span>
         </div>
         <nav className="flex items-center gap-1.5">
-          <a className="text-sm text-[var(--text-2)] hover:bg-[var(--hover)] px-2.5 py-1.5 rounded" href="#">문서</a>
-          <a className="text-sm text-[var(--text-2)] hover:bg-[var(--hover)] px-2.5 py-1.5 rounded" href="#">변경 사항</a>
+          <a
+            className="text-sm text-[var(--text-2)] hover:bg-[var(--hover)] hover:text-[var(--text)] px-2.5 py-1.5 rounded"
+            href="https://github.com/syc0123/tone-shifter"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
           <button
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
             className="inline-flex items-center justify-center size-[30px] border border-[var(--border)] rounded text-[var(--text-2)] hover:bg-[var(--hover)] hover:text-[var(--text)]"
@@ -236,13 +240,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* Future */}
-        <section className="grid grid-cols-[1.2fr_1fr] max-lg:grid-cols-1 gap-3.5 mb-10">
-          <DropZone />
-          <HistoryPanel />
-        </section>
-
-        <footer className="flex items-center gap-2.5 text-[12px] font-mono text-[var(--muted)] pt-5 border-t border-[var(--border)]">
+        <footer className="flex items-center gap-2.5 text-[12px] font-mono text-[var(--muted)] pt-5 border-t border-[var(--border)] mt-10">
           <span>tone-shifter</span>
           <span className="size-[3px] rounded-full bg-[var(--border-strong)]" />
           <span>한국어 어조 변환 · 실험 단계</span>

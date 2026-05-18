@@ -19,7 +19,7 @@ export function ToneChip({ tone, selected, onToggle, disabled }: Props) {
         "flex items-center gap-2 px-3 py-2.5 rounded-[10px] text-left transition-colors",
         "bg-[var(--surface)] border border-[var(--border)] text-[var(--text-2)]",
         "hover:enabled:bg-[var(--hover)] hover:enabled:border-[var(--border-strong)]",
-        "data-[selected=true]:bg-[var(--text)] data-[selected=true]:text-[var(--bg)] data-[selected=true]:border-[var(--text)]",
+        "data-[selected=true]:border-[var(--text)] data-[selected=true]:text-[var(--text)] data-[selected=true]:font-semibold data-[selected=true]:bg-[var(--surface)]",
         "disabled:opacity-50 disabled:cursor-not-allowed",
       ].join(" ")}
     >
@@ -31,7 +31,7 @@ export function ToneChip({ tone, selected, onToggle, disabled }: Props) {
         }}
       />
       <span className="font-semibold text-sm tracking-tight">{tone.label}</span>
-      <span className="font-mono text-[11px] text-[var(--muted)] ml-auto group-data-[selected=true]:text-[color-mix(in_srgb,var(--bg)_60%,transparent)]">
+      <span className="font-mono text-[11px] text-[var(--muted)] ml-auto">
         {tone.sub}
       </span>
     </button>
