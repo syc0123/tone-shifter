@@ -150,6 +150,8 @@
 > - **D4**: 배포 일시 보류, README·API quality 우선
 >
 > **포인트**: 첫 시도 실패를 **숨기지 않고 README에 명시**한다. 토이 프로젝트는 "AI 활용 경험"을 평가하는 자리고, 한 번에 동작하는 코드보다 **막힌 지점 발견 → 원인 분리 → 옵션 비교 → 의사결정**의 흐름이 더 valid한 시그널이라고 판단.
+>
+> **결말** (`tone-shifter.pages.dev` 배포 성공): 사용자가 D2 선택 → Next.js 16 → 15.5.2, React 19 → 18 다운그레이드 + 어댑터를 `@cloudflare/next-on-pages`로 교체. Windows에서 next-on-pages는 빌드 자체가 `spawn bash ENOENT`로 막혔지만, **Cloudflare Pages의 자체 Linux 빌드 컨테이너**가 git push 시 자동으로 빌드·배포(컨테이너에서 `npm ci` + `next build` + `next-on-pages` 변환)해서 결과적으론 우리가 직접 빌드할 필요가 없었음. 중간에 `npm ci`가 lock file 불일치(picomatch 버전)로 한 번 fail → lock file 재생성 + `.npmrc`에 `legacy-peer-deps=true` 고정 후 통과. 환경변수는 dashboard에서 Production scope에 등록 후 *Retry deployment*가 필요(env 변경만으론 기존 deployment에 적용 X)했던 점도 한 번에 알아채지 못해 한 사이클 소요. **최종**: `tone-shifter.pages.dev`에서 4톤 병렬 변환 동작 확인.
 
 #### 사례 6: API quality 일관성 한계 — "더 많이 = 더 좋다"의 함정
 
@@ -198,7 +200,9 @@ npm run deploy
 
 ## 🌐 데모
 
-**배포 URL**: <https://tone-shifter.yechul-shin.workers.dev> *(현재 OpenNext + Next.js 16 Turbopack chunk 호환성 이슈로 페이지 렌더링 실패 — 디버깅 진행 중. 로컬 `npm run dev`에서는 정상 동작.)*
+**배포 URL**: <https://tone-shifter.pages.dev>
+
+D1(Workers + OpenNext)에서 Next.js 16 Turbopack chunk 호환성으로 막힌 후, D2(Next.js 15.5.2 + React 18 다운그레이드 + `@cloudflare/next-on-pages`)로 escalate해 Cloudflare Pages 정상 배포. 자세한 흐름은 *사례 5* 결말 참조.
 
 **로컬 동작 검증 결과** *(`npm run dev` + 실제 Gemini 호출)*:
 
