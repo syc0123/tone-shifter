@@ -2,9 +2,14 @@
 
 > 같은 문장을 상황·관계에 맞게 **여러 톤으로 동시에** 변환해주는 웹 도구.
 
+[![Status: Archived](https://img.shields.io/badge/status-archived-lightgrey)](https://github.com/syc0123/tone-shifter)
 [![Made with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757)](https://www.anthropic.com/claude-code)
 [![Next.js](https://img.shields.io/badge/Next.js-15.5.2-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
+
+---
+
+> ⚠️ **Status**: 개발 중지 (Archived). MVP(4톤 병렬 변환 + Cloudflare Pages 배포)까지 완료 후 보류. 데모는 [tone-shifter.pages.dev](https://tone-shifter.pages.dev)에서 라이브 동작.
 
 ---
 
